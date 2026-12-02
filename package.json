@@ -1,0 +1,26 @@
+{
+  "name": "audio-studio",
+  "version": "1.0.0",
+  "description": "Desktop audio editor — speed, pitch, bass, treble, noise reduction, voice recorder, trim, export",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "pack": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.audiostudio.app",
+    "productName": "Audio Studio",
+    "mac": {
+      "category": "public.app-category.music",
+      "target": ["dmg", "zip"],
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
+    },
+    "files": ["main.js", "preload.js", "src/**/*"]
+  }
+}

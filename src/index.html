@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:;
+                 script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com;
+                 connect-src 'self' blob: data: https://unpkg.com https://cdn.jsdelivr.net;
+                 media-src 'self' blob: data: file:;
+                 img-src 'self' data: blob:;">
+  <title>Audio Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Toolbar -->
+    <div id="toolbar">
+      <div class="toolbar-left">
+        <button id="btn-open" title="Open audio file (Cmd+O)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h6a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2L5 19z"/></svg>
+          Open
+        </button>
+        <button id="btn-record" title="Record from microphone (Cmd+R)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a4 4 0 00-4 4v7a4 4 0 008 0V5a4 4 0 00-4-4z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+          Record
+        </button>
+      </div>
+      <div class="toolbar-right">
+        <button id="btn-enhance" title="Voice Enhance (Cmd+Shift+E)" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Enhance
+        </button>
+        <button id="btn-export" title="Export audio (Cmd+E)" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export
+        </button>
+      </div>
+    </div>
+
+    <!-- Waveform area -->
+    <div id="waveform-area">
+      <div id="drop-zone">
+        <div class="drop-content">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <p>Drop an audio file here</p>
+          <span>or click <strong>Open</strong> to browse</span>
+        </div>
+      </div>
+      <div id="waveform-container" class="hidden">
+        <div id="file-name"></div>
+        <div id="waveform"></div>
+        <div id="edit-buttons">
+          <button id="btn-loop" class="small" title="Toggle A-B loop" disabled>Loop</button>
+          <button id="btn-set-a" class="small" title="Set loop start" disabled>A</button>
+          <button id="btn-set-b" class="small" title="Set loop end" disabled>B</button>
+          <span class="separator"></span>
+          <button id="btn-trim" class="small" title="Trim to selection (Cmd+T)" disabled>Trim</button>
+          <button id="btn-cut" class="small" title="Delete selection" disabled>Cut</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transport -->
+    <div id="transport">
+      <div class="transport-controls">
+        <button id="btn-stop" class="transport-btn" disabled title="Stop">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+        </button>
+        <button id="btn-play" class="transport-btn play" disabled title="Play / Pause">
+          <svg id="icon-play" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+          <svg id="icon-pause" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="hidden"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
+      </div>
+      <div class="transport-time">
+        <span id="current-time">0:00</span>
+        <span class="time-sep">/</span>
+        <span id="total-time">0:00</span>
+      </div>
+    </div>
+
+    <!-- Controls panel -->
+    <div id="controls">
+      <div class="control-row">
+        <div class="control-group">
+          <label>Speed</label>
+          <input type="range" id="speed" min="25" max="300" value="100" step="1">
+          <span class="value" id="speed-val">1.00x</span>
+        </div>
+        <div class="control-group">
+          <label>Pitch</label>
+          <input type="range" id="pitch" min="-12" max="12" value="0" step="0.1">
+          <span class="value" id="pitch-val">0 st</span>
+        </div>
+        <div class="control-group">
+          <label>Volume</label>
+          <input type="range" id="volume" min="0" max="100" value="80" step="1">
+          <span class="value" id="volume-val">80%</span>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="control-group">
+          <label>Bass</label>
+          <input type="range" id="bass" min="-12" max="12" value="0" step="0.5">
+          <span class="value" id="bass-val">0 dB</span>
+        </div>
+        <div class="control-group">
+          <label>Treble</label>
+          <input type="range" id="treble" min="-12" max="12" value="0" step="0.5">
+          <span class="value" id="treble-val">0 dB</span>
+        </div>
+        <div class="control-group">
+          <label>Noise Reduction</label>
+          <input type="range" id="noise" min="0" max="100" value="0" step="1">
+          <span class="value" id="noise-val">Off</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recording overlay -->
+    <div id="recorder-panel" class="hidden">
+      <div class="recorder-inner">
+        <div id="rec-indicator"></div>
+        <span id="rec-time">0:00</span>
+        <canvas id="rec-levels" width="200" height="40"></canvas>
+        <button id="btn-rec-stop" class="danger">Stop Recording</button>
+        <button id="btn-rec-cancel">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Export modal -->
+    <div id="export-modal" class="hidden">
+      <div class="modal-box">
+        <h2>Export Audio</h2>
+        <div class="form-group">
+          <label>Format</label>
+          <div class="radio-group">
+            <label class="radio"><input type="radio" name="fmt" value="wav" checked> WAV</label>
+            <label class="radio"><input type="radio" name="fmt" value="mp3"> MP3</label>
+          </div>
+        </div>
+        <div class="form-group" id="quality-group">
+          <label>Quality</label>
+          <select id="export-quality"></select>
+          <span id="estimated-size" class="hint"></span>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-export-cancel">Cancel</button>
+          <button id="btn-export-go" class="primary">Export</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+  <script type="module" src="renderer.js"></script>
+</body>
+</html>
